@@ -20,17 +20,7 @@ function isObject(value) {
   return value && typeof value === "object" && !Array.isArray(value);
 }
 
-function merge(target, source) {
-  for (const key of Object.keys(source)) {
-    if (isObject(source[key])) {
-      if (!isObject(target[key])) target[key] = {};
-      merge(target[key], source[key]);
-    } else {
-      target[key] = source[key];
-    }
-  }
-  return target;
-}
+//The merge function was removed to prevent arbitrary preference keys
 
 function escapeHtml(value) {
   return String(value)
@@ -116,7 +106,9 @@ app.post("/prefs", (req, res) => {
   if (!isObject(incoming)) {
     return res.status(400).type("html").send(page("Preferences must be an object.", null));
   }
-  merge(prefs, incoming);
+  //This part now accepts only the theme and club preferences as data, not arbitrary object properties
+  if (typeof incoming.theme === "string") prefs.theme = incoming.theme;
+  if (typeof incoming.club === "string") prefs.club = incoming.club;
   res.type("html").send(page(null, "Preferences saved."));
 });
 
